@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AngthongBot PRD และ Wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: operational field manual for a provincial police unit — precise, calm, government-grade
+   IDEA: the deck's own "วิธีการใช้" pages — phones in a row with red step markers, turned into a working spec
+   PICTURE: the 5-step data path (LINE → Apps Script → Sheets → Telegram / Looker) drawn large; then live phone wireframes
+   COLOUR and TYPE: police navy field, LINE green for user actions, deck red for validation and step markers; Chakra Petch + IBM Plex Sans Thai
+   LAYOUT: navy hero with diagram; sticky section links; wireframe stepper (scroll-snap phones); PRD tables below */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#0c1222);--card:light-dark(#fff,#141c31);--ink:light-dark(#121a30,#e7ebf5);--mut:light-dark(#5a6580,#9aa6c3);
+--line:light-dark(#dfe4ee,#26304a);--navy:#13235b;--navy2:#1d3380;--green:#06c755;--red:#d7262e;--gold:#f2b632;--soft:light-dark(#eef2fb,#18213a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch","IBM Plex Sans Thai",sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}h3{font-size:20px;margin:22px 0 8px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mut);max-width:70ch;margin:0 0 18px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* hero */
+.hero{background:linear-gradient(160deg,#0d1a48,#13235b 55%,#1d3380);color:#fff}
+.hero .grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(20px,3vw,48px);align-items:center}
+.hero h1{font-size:clamp(30px,3.6vw,44px)}.hero p{color:#c9d3f2;max-width:56ch}
+.tag{display:inline-block;background:rgba(255,255,255,.12);border-radius:6px;padding:2px 10px;font-size:14px;margin-bottom:14px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.facts div{border-top:2px solid rgba(255,255,255,.25);padding-top:8px}
+.facts b{display:block;font:700 clamp(26px,3vw,34px) "Chakra Petch";color:#fff}.facts span{font-size:13px;color:#b8c3e8}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:13px;color:var(--mut)}.hero .note{color:#9fb0e0}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);max-width:1340px;margin:0 auto}
+nav a{flex:none;padding:10px 14px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--soft);outline:none}
+@media(max-width:900px){nav{position:static}}
+/* stepper */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.tabs button{font:500 15px "IBM Plex Sans Thai";min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tabs button:focus-visible,.ctl button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.flowhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end;margin-bottom:10px}
+.flowhead p{margin:4px 0 0;color:var(--mut);max-width:72ch}
+.ctl{display:flex;gap:8px}.ctl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.reel{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px}
+.step{flex:0 0 268px;scroll-snap-align:start}
+.cap{display:flex;gap:10px;margin-top:12px;font-size:14.5px;line-height:1.45}
+.cap i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font:700 15px/28px "Chakra Petch";text-align:center;font-style:normal}
+/* phone */
+.ph{width:268px;height:540px;border-radius:34px;background:#0b0f1a;padding:10px;box-shadow:0 18px 40px -18px rgba(10,20,60,.55)}
+.scr{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;background:#fff;color:#1b2233;font-size:12.5px;line-height:1.4;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:6px;padding:12px 12px 8px;font-weight:600;border-bottom:1px solid #e6e9f0;font-size:13px}
+.bar small{display:block;font-weight:400;color:#7a8398;font-size:10.5px}
+.url{background:#f1f3f7;color:#6a7390;font-size:10.5px;padding:4px 12px}
+.chat{flex:1;background:#8fa3c4;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.bub{max-width:86%;background:#fff;border-radius:14px;padding:8px 10px;white-space:pre-line}
+.bub.me{align-self:flex-end;background:#a6e88f}
+.rm{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#c81e2a;padding:4px}
+.rm div{background:#fff;border-radius:4px;min-height:46px;display:grid;place-items:center;text-align:center;font-size:10px;font-weight:600;padding:2px;color:#13235b}
+.rm div.hl{outline:3px solid var(--green);outline-offset:-3px}
+.form{flex:1;overflow:hidden;padding:10px 12px;background:#fafbfd}
+.banner{background:var(--navy);color:#fff;border-radius:10px;padding:10px;font-weight:600;margin-bottom:8px}
+.banner.g{background:#14532d}.banner.r{background:#8b1820}
+.fl{margin:6px 0}.fl label{display:block;font-size:11px;color:#56607a;margin-bottom:2px}.fl label b{color:var(--red)}
+.in{border:1px solid #cfd5e2;border-radius:7px;background:#fff;padding:5px 8px;color:#8a93a8;font-size:11.5px}
+.in.sel::after{content:" ▾";float:right}
+.hl{outline:2px solid var(--red);outline-offset:2px;border-radius:7px}
+.map{height:74px;border-radius:8px;background:repeating-linear-gradient(45deg,#e3efe0 0 10px,#d6e8d2 10px 20px);position:relative;border:1px solid #cfd5e2}
+.map::after{content:"";position:absolute;left:50%;top:40%;width:12px;height:12px;border-radius:50% 50% 50% 0;background:var(--red);transform:rotate(-45deg)}
+.loc{display:inline-block;background:#fdecee;color:var(--red);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:600}
+.btn{display:block;text-align:center;border-radius:8px;padding:8px;font-weight:600;color:#fff;background:var(--navy2);margin-top:8px}
+.btn.g{background:var(--green)}.btn.r{background:var(--red)}.btn.o{background:#fff;color:var(--navy2);border:1px solid var(--navy2)}
+.rad{display:flex;gap:6px;align-items:center;font-size:11.5px;margin:3px 0}.rad::before{content:"";width:10px;height:10px;border-radius:50%;border:1.5px solid #8a93a8}
+.rad.on::before{background:var(--green);border-color:var(--green)}
+.ov{position:absolute;inset:0;background:rgba(10,15,30,.5);display:grid;place-items:center;padding:20px}
+.pop{background:#fff;border-radius:14px;padding:16px;text-align:center;width:100%}
+.ico{width:46px;height:46px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font:700 24px "Chakra Petch";color:#fff}
+.ico.ok{background:var(--green)}.ico.warn{background:#f39c12}.ico.info{background:#3b82f6}
+.pop b{display:block;font-size:14px}.pop p{margin:4px 0 0;color:#667;font-size:11.5px}
+.tg{flex:1;background:#0f1620;padding:10px;color:#dfe6ef;overflow:hidden}
+.tgm{background:#1f2c3a;border-radius:12px;padding:9px;white-space:pre-line;font-size:11.5px}
+.tgm .ph2{height:70px;border-radius:8px;margin-top:6px;background:linear-gradient(135deg,#46566d,#2b3747)}
+.flex{background:#fff;border-radius:14px;overflow:hidden;width:92%}
+.face{height:96px;background:linear-gradient(#cfd6e4,#aeb8cc);display:grid;place-items:center;color:#56607a;font-size:11px}
+.tbl{width:100%;border-collapse:collapse;font-size:10.5px}.tbl td,.tbl th{border-bottom:1px solid #e3e7ef;padding:4px;text-align:left}
+.tbl tr.hl td{background:#fdecee}
+/* PRD tables */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:10px 0}
+summary{cursor:pointer;padding:14px 0;font-weight:600;min-height:44px;list-style-position:outside}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--card)}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);font-size:13px}
+.pri{display:inline-block;border-radius:5px;padding:0 7px;font-size:12px;font-weight:600;white-space:nowrap}
+.pM{background:#dcf7e7;color:#0b6b37}.pS{background:#e3e9fb;color:#1d3380}.pC{background:#eee;color:#555}
+.src{color:var(--mut);font-size:12.5px;white-space:nowrap}
+.lv{font-weight:700;white-space:nowrap}.lv.h{color:var(--red)}.lv.m{color:#c77700}.lv.l{color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mut);margin:6px 0 14px}
+.alt{background:var(--soft)}
+.groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.groups div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.groups b{font-family:"Chakra Petch";font-size:22px;color:var(--navy2)}:root[data-theme=dark] .groups b{color:#8fb0ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .groups b{color:#8fb0ff}}
+.groups p{margin:4px 0 0;font-size:13.5px;color:var(--mut)}
+footer{font-size:13px;color:var(--mut)}
+@media(max-width:900px){.hero .grid{grid-template-columns:minmax(0,1fr)}.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:420px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band hero" id="top"><div class="wrap grid">
+<div>
+<span class="tag">Reverse-engineered PRD · v0.9 draft · 3 ธ.ค. 2569</span>
+<h1>AngthongBot: LINE OA ทางเข้าเดียวของงานภาคสนาม ภ.จว.อ่างทอง</h1>
+<p>ถอดข้อกำหนดจากคู่มือ "วิธีการใช้ Line-BOT" 34 สไลด์ เป็น PRD และ wireframe ทีละขั้น เจ้าหน้าที่บันทึกผ่าน Rich Menu 9 ปุ่ม ข้อมูลเข้า Google Sheets แล้วแจ้งเตือนเข้า Telegram และสรุปบน Looker Studio</p>
+<div class="facts"><div><b>9</b><span>เมนูบน Rich Menu</span></div><div><b>26</b><span>สภ. มีกลุ่มแจ้งเตือนของตัวเอง</span></div><div><b>5</b><span>กลุ่มคดีที่ใช้วิเคราะห์</span></div><div><b>8</b><span>เหตุการณ์ที่ส่งแจ้งเตือน</span></div></div>
+</div>
+<div><div class="fig" id="arch" role="img" aria-label="แผนผังระบบ 5 ขั้น: LINE OA ไป Google Apps Script ไป Google Sheets แล้วแยกไป Telegram และ Looker Studio"><svg id="archsvg"></svg></div>
+<p class="note">แผนผังตามสไลด์ 2 · CRIMES Online, TPCC และ ESS Help Me เป็นระบบภายนอกที่เปิดผ่านลิงก์</p></div>
+</div></header>
+
+<nav aria-label="ส่วนของเอกสาร"><div class="scroll">
+<a href="#wireframe">Wireframe ทีละขั้น</a><a href="#scope">เป้าหมายและผู้ใช้</a><a href="#fr">ข้อกำหนดตามเมนู</a><a href="#crime">คดี 5 กลุ่ม</a><a href="#notify">การแจ้งเตือน</a><a href="#data">โครงข้อมูล</a><a href="#nfr">NFR</a><a href="#risk">ความเสี่ยง</a><a href="#agentic">Ang Thong Agentic AI</a><a href="#qa">คำถามเปิด</a>
+</div></nav>
+
+<section class="band" id="wireframe"><div class="wrap">
+<h2>Wireframe ทีละขั้น</h2>
+<p class="lead">เลือก flow แล้วเลื่อนดูหน้าจอตามลำดับ วงสีแดงคือจุดที่ผู้ใช้ต้องแตะหรือกรอก กรอบแดงในหน้าจอคือฟิลด์ที่ระบบบังคับ เรียงตามที่เห็นในสไลด์</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="flowhead"><div><h3 id="ftitle" style="margin:0"></h3><p id="fdesc"></p></div>
+<div class="ctl"><button id="prev" aria-label="หน้าจอก่อนหน้า">‹</button><button id="next" aria-label="หน้าจอถัดไป">›</button></div></div>
+<div class="reel" id="reel" tabindex="0" aria-live="polite"></div>
+<p class="note">Wireframe low-fidelity วาดจากภาพหน้าจอในสไลด์ ข้อความตัวอย่างเป็นข้อมูลสมมติ ตัดลิงก์เชิญกลุ่มและเลขบัตรจริงออกแล้ว</p>
+</div></section>
+
+<section class="band alt" id="scope"><div class="wrap">
+<h2>ปัญหา เป้าหมาย และผู้ใช้</h2>
+<p class="lead">เทียบกับ Police 4.0 (สไลด์ 33): Crimes Mapping มีหลายหัวข้อ เปิดดูผลยาก ไม่มีแจ้งเตือนหลังบันทึก และยังวิเคราะห์ 4 กลุ่มคดี AngthongBot แก้ด้วยฟอร์มสั้นใน LINE แจ้งเตือนทันที และวิเคราะห์ 5 กลุ่มคดี แต่ยังไม่มีการล็อกอินแยกสิทธิ์และพื้นที่เก็บจำกัด 15 GB</p>
+<div class="cards">
+<div><h3>เป้าหมาย</h3><table class="stack"><thead><tr><th>ID</th><th>เป้าหมาย</th><th>ที่มา</th></tr></thead><tbody id="goals"></tbody></table></div>
+<div><h3>ตัวชี้วัด (ค่าตัวอย่าง)</h3><table class="stack"><thead><tr><th>Metric</th><th>นิยาม</th><th>Target</th></tr></thead><tbody id="kpi"></tbody></table>
+<p class="note">ค่าเป้าหมายเป็นตัวเลขสมมติเพื่อการออกแบบ ไม่ใช่ค่าทางการ</p></div>
+</div>
+<h3>บทบาทผู้ใช้</h3>
+<table class="stack"><thead><tr><th>บทบาท</th><th>ใคร</th><th>ช่องทาง</th><th>สิ่งที่ทำ</th></tr></thead><tbody id="roles"></tbody></table>
+</div></section>
+
+<section class="band" id="fr"><div class="wrap">
+<h2>ข้อกำหนดเชิงฟังก์ชันตามเมนู</h2>
+<div class="legend"><span><span class="pri pM">M</span> มีอยู่แล้ว (Must)</span><span><span class="pri pS">S</span> ควรเพิ่ม</span><span>[S#] เห็นในสไลด์ · [INF] อนุมาน · [REC] ข้อเสนอ</span></div>
+<div id="frs"></div>
+</div></section>
+
+<section class="band alt" id="crime"><div class="wrap">
+<h2>คดี 5 กลุ่ม (master data ของเมนู 2 และ Dashboard)</h2>
+<p class="lead">กลุ่ม 1 ถึง 3 มีตัวชี้วัดผลจับกุมต่อรับแจ้ง เทียบค่าเฉลี่ย 10 ปีย้อนหลัง กลุ่ม 4 และ 5 เก็บสถิติอย่างเดียว (สไลด์ 8)</p>
+<div class="groups" id="groups"></div>
+</div></section>
+
+<section class="band" id="notify"><div class="wrap">
+<h2>การแจ้งเตือน: ทุกการบันทึกส่งเข้า Telegram</h2>
+<p class="lead">กลุ่มหลักรวมเป็น Telegram Chat Folder สำหรับ ผบช. และ Admin กลุ่มราย สภ. ตั้งเป็น Private group และเปิด Restrict saving content</p>
+<table class="stack"><thead><tr><th>เหตุการณ์</th><th>กลุ่มปลายทาง</th><th>เนื้อหา</th><th>ที่มา</th></tr></thead><tbody id="notif"></tbody></table>
+</div></section>
+
+<section class="band alt" id="data"><div class="wrap">
+<h2>โครงข้อมูล (อนุมานจากฟอร์ม)</h2>
+<table class="stack"><thead><tr><th>Entity (Sheet)</th><th>ฟิลด์หลัก</th><th>ความสัมพันธ์</th></tr></thead><tbody id="ent"></tbody></table>
+</div></section>
+
+<section class="band" id="nfr"><div class="wrap">
+<h2>ข้อกำหนดที่ไม่ใช่ฟังก์ชัน</h2>
+<table class="stack"><thead><tr><th>ID</th><th>หมวด</th><th>ข้อกำหนด</th><th>สถานะ</th></tr></thead><tbody id="nfrs"></tbody></table>
+</div></section>
+
+<section class="band alt" id="risk"><div class="wrap">
+<h2>ความเสี่ยงสูงสุดคือไม่มีการยืนยันตัวตนก่อนค้นประวัติ</h2>
+<p class="lead">ใครเพิ่มเพื่อน OA ก็พิมพ์เลขบัตรค้นประวัติกลุ่มเสี่ยงหรือเปิดฟอร์มบันทึกได้ ข้อมูลนี้เป็นข้อมูลส่วนบุคคลอ่อนไหวตาม PDPA ควรแก้ก่อนขยายผล</p>
+<table class="stack"><thead><tr><th>ID</th><th>ความเสี่ยง</th><th>ระดับ</th><th>ข้อเสนอ To-Be</th></tr></thead><tbody id="risks"></tbody></table>
+<h3>Roadmap (ตัวอย่าง)</h3>
+<table class="stack"><thead><tr><th>Phase</th><th>ระยะ</th><th>ขอบเขต</th></tr></thead><tbody id="road"></tbody></table>
+</div></section>
+
+<section class="band alt" id="agentic"><div class="wrap">
+<h2>ส่วนขยาย: ANG THONG MODEL 2570 ใช้ LINE BOT เป็นทางเข้าของ Agentic AI</h2>
+<p class="lead">นำรูปแบบ AngthongBot (ฟอร์มสั้น พิกัด ภาพ แจ้งเตือนทันที) มาเป็นชั้น Input แล้วให้ agent 4 ตัวผลิตรายงาน แผน และงบประมาณ ทุกผลลัพธ์ต้องผ่านการอนุมัติของผู้บริหารใน LINE ก่อนใช้จริง ชื่อแหล่งข้อมูลทั้ง 6 และเมนู LINE เป็นข้อเสนอเชิงแนวคิด</p>
+<img src="AngThong_workflow.png" alt="Workflow ANG THONG MODEL 2570: LINE BOT และ 6 แหล่งข้อมูล ผ่าน Data Governance เข้า Agentic AI 4 agents ได้รายงานรายเดือน รายปี แผนปฏิบัติการ งบประมาณ แล้วผู้บริหารอนุมัติ" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--line)">
+<h3>Agent และขอบเขตหน้าที่</h3>
+<table class="stack"><thead><tr><th>Agent</th><th>หน้าที่</th><th>Output</th><th>ห้ามทำ</th></tr></thead><tbody id="agents"></tbody></table>
+<h3>ข้อกำหนด FR-A</h3>
+<table class="stack"><thead><tr><th>ID</th><th>ข้อกำหนด</th><th>Priority</th></tr></thead><tbody id="fra"></tbody></table>
+<h3>ภาพ LINE BOT สำหรับนำเสนอ</h3>
+<img src="AngThong_linebot.png" alt="ภาพนำเสนอ LINE BOT Ang Thong Model 2570 สามหน้าจอ: Rich Menu, การ์ดสรุปสถานการณ์จาก AI และการ์ดขออนุมัติ" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--line)">
+<p class="note">ดู wireframe ทีละขั้นของรอบรายงานได้ที่แท็บ W10 ด้านบน · ตัวเลขในภาพเป็นข้อมูลสมมติ</p>
+</div></section>
+
+<section class="band" id="qa"><div class="wrap">
+<h2>คำถามที่ต้องยืนยันกับเจ้าของระบบ</h2>
+<table class="stack"><thead><tr><th>#</th><th>คำถาม</th><th>เหตุผล</th></tr></thead><tbody id="qs"></tbody></table>
+<footer><p>ถอดจากคู่มือการใช้งาน 34 สไลด์ (ไฟล์ 18/11/25) ไม่มี source code ประกอบ ต้องตรวจสอบกับผู้พัฒนาก่อนใช้เป็นข้อกำหนดทางการ · จัดทำโดย Watanabe</p></footer>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rows=(id,data,fn)=>{$(id).innerHTML=data.map(fn).join('')};
+
+/* ---------- architecture diagram ---------- */
+const svg=$('#archsvg');
+const nodes=[
+ {k:'1',t:'LINE OA',s:'Rich Menu 9 ปุ่ม',c:'#06c755'},
+ {k:'2',t:'Apps Script',s:'แบบฟอร์มต่าง ๆ',c:'#f2b632'},
+ {k:'3',t:'Google Sheets',s:'ฐานข้อมูล + Drive',c:'#34a853'},
+ {k:'4',t:'Telegram',s:'กลุ่มหลัก + 26 สภ.',c:'#2aa3e0'},
+ {k:'5',t:'Looker Studio',s:'Dashboard',c:'#7b8cff'}];
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const narrow=W<520;
+ const bw=narrow?W*0.62:Math.min(190,W*0.3),bh=62;
+ let P;
+ if(narrow){const x=(W-bw)/2,g=(H-5*bh)/5;P=[[x,0],[x,bh+g],[x,2*(bh+g)],[x-W*0.0,3*(bh+g)],[x,4*(bh+g)]];
+  P[3]=[8,3*(bh+g)+0];P[4]=[W-bw-8,3*(bh+g)+bh+g*0.6];}
+ else P=[[0,H*0.08],[W/2-bw/2,H*0.08],[W-bw,H*0.08],[W-bw,H*0.62],[0,H*0.62]];
+ const cx=i=>P[i][0]+bw/2,cy=i=>P[i][1]+bh/2;
+ const arr=(a,b)=>{let x1=cx(a),y1=cy(a),x2=cx(b),y2=cy(b);
+  if(Math.abs(y1-y2)<4){x1+= (x2>x1?bw/2:-bw/2);x2-=(x2>x1?bw/2+6:-bw/2-6);}else{y1+=(y2>y1?bh/2:-bh/2);y2-=(y2>y1?bh/2+6:-bh/2-6);}
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9fb0e0" stroke-width="2.5" marker-end="url(#ah)"/>`;};
+ const flow=narrow?[[0,1],[1,2],[2,3],[2,4]]:[[0,1],[1,2],[2,3],[2,4]];
+ let out=`<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#9fb0e0"/></marker>
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".35"/></filter></defs>`;
+ if(!narrow){out+=`<path d="M${cx(2)},${P[2][1]+bh} L${cx(2)},${P[3][1]-6}" stroke="#9fb0e0" stroke-width="2.5" marker-end="url(#ah)"/>`;
+  out+=`<path d="M${cx(2)},${P[2][1]+bh+18} Q${W/2},${H*0.45} ${P[4][0]+bw},${P[4][1]-4}" fill="none" stroke="#9fb0e0" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#ah)"/>`;
+  out+=arr(0,1)+arr(1,2);
+  out+=`<text x="${W/2}" y="${H*0.98}" text-anchor="middle" fill="#9fb0e0" font-size="13">สรุปรายวันส่งกลับเข้า Telegram · เคลียร์ข้อมูลทุก 1 เดือน</text>`;}
+ else out+=flow.map(([a,b])=>arr(a,b)).join('');
+ out+=nodes.map((n,i)=>{const [x,y]=P[i];return `<g filter="url(#sh)"><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="12" fill="#fff"/></g>
+  <rect x="${x}" y="${y}" width="7" height="${bh}" rx="3" fill="${n.c}"/>
+  <circle cx="${x+bw-16}" cy="${y+16}" r="11" fill="#d7262e"/><text x="${x+bw-16}" y="${y+20.5}" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="Chakra Petch">${n.k}</text>
+  <text x="${x+18}" y="${y+27}" fill="#13235b" font-size="${narrow?14:16}" font-weight="700" font-family="Chakra Petch">${n.t}</text>
+  <text x="${x+18}" y="${y+47}" fill="#5a6580" font-size="12">${n.s}</text>`}).join('');
+ svg.innerHTML=out;};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+/* ---------- phone screen builders ---------- */
+const bar=(t,s,x='')=>`<div class="bar">${x||'‹'}<div style="flex:1">${esc(t)}${s?`<small>${esc(s)}</small>`:''}</div>✕</div>`;
+const url=u=>`<div class="url">🔒 ${esc(u)}</div>`;
+const RM=['CRIMES Online','EMERGENCY<br>แจ้งเหตุ','TPCC<br>จุดตรวจ','บันทึก<br>ประวัติ','ยึดรถ<br>ต้องสงสัย','1 ตำรวจ<br>1 หมู่บ้าน','ESS<br>Help Me','เยี่ยม<br>กลุ่มเสี่ยง','วิเคราะห์<br>อาชญากรรม'];
+const rich=h=>`<div class="rm">${RM.map((t,i)=>`<div class="${i===h?'hl':''}">${t}</div>`).join('')}</div>`;
+const chat=(msgs,h=-1,name='AngthongBot')=>`${bar(name,'บัญชีทางการ')}<div class="chat">${msgs.map(m=>`<div class="bub ${m[0]?'me':''}">${m[1]}</div>`).join('')}</div>${h>-2?rich(h):''}`;
+const F={
+ sel:(l,r,h)=>`<div class="fl ${h?'hl':''}"><label>${l}${r?' <b>*</b>':''}</label><div class="in sel">เลือก</div></div>`,
+ txt:(l,r,h,v='')=>`<div class="fl ${h?'hl':''}"><label>${l}${r?' <b>*</b>':''}</label><div class="in">${v||'&nbsp;'}</div></div>`,
+ loc:h=>`<div class="fl ${h?'hl':''}"><label>พิกัด <b>*</b></label><span class="loc">📍 ใช้พิกัดปัจจุบัน</span><div class="map" style="margin-top:5px"></div></div>`,
+ file:(l,r,h)=>`<div class="fl ${h?'hl':''}"><label>${l}${r?' <b>*</b>':''}</label><div class="in">เลือกไฟล์ · ไม่ได้เลือกไฟล์</div></div>`,
+ rad:(l,opts,on,h)=>`<div class="fl ${h?'hl':''}"><label>${l} <b>*</b></label>${opts.map((o,i)=>`<div class="rad ${i===on?'on':''}">${o}</div>`).join('')}</div>`,
+ btn:(t,c='',h)=>`<div class="${h?'hl':''}"><span class="btn ${c}">${t}</span></div>`};
+const form=(title,u,parts,b='')=>`${bar(title,'')}${url(u)}<div class="form"><div class="banner ${b}">${title}<br><small style="font-weight:400">ภ.จว.อ่างทอง</small></div>${parts.join('')}</div>`;
+const pop=(base,k,h,p)=>`${base}<div class="ov"><div class="pop"><div class="ico ${k}">${k==='ok'?'✓':k==='warn'?'!':'i'}</div><b>${h}</b><p>${p}</p><span class="btn" style="margin-top:10px">OK</span></div></div>`;
+const tg=(group,lines,photo=true)=>`<div class="bar" style="background:#17212b;color:#fff;border-color:#0f1620">‹<div style="flex:1">${esc(group)}<small style="color:#8a9bb0">กลุ่ม Telegram · ส่วนตัว</small></div></div><div class="tg"><div class="tgm">${lines}${photo?'<div class="ph2"></div>':''}</div></div>`;
+const web=(title,u,inner)=>`${bar(title,'')}${url(u)}<div class="form">${inner}</div>`;
+
+/* ---------- flows ---------- */
+const sampleForm=(t,extra,b)=>form(t,'script.google.com/…/exec',[F.sel('สถานีตำรวจ',1),...extra,F.loc(),F.file('รูปภาพ 1',1),F.btn('💾 บันทึกข้อมูล')],b);
+const FLOWS=[
+{id:'w0',t:'W0 เข้าใช้งาน',d:'เพิ่มเพื่อน OA แล้วได้ข้อความคู่มือพร้อม Rich Menu 9 ปุ่ม (สไลด์ 5)',st:[
+ [web('เพิ่มเพื่อน','lin.ee/…',`<div style="text-align:center;padding-top:20px"><div style="width:120px;height:120px;margin:0 auto;background:repeating-conic-gradient(#13235b 0 25%,#fff 0 50%) 0 0/20px 20px;border:6px solid #fff;outline:2px solid #13235b"></div><p style="font-weight:600;margin-top:14px">AngthongBot</p><div class="hl" style="display:inline-block"><span class="btn g" style="padding:8px 30px">เพิ่มเพื่อน</span></div></div>`),'สแกน QR หรือกดลิงก์ lin.ee แล้วกด เพิ่มเพื่อน'],
+ [chat([[0,'📌 ขั้นตอนการใช้งาน\nA) พิมพ์เลขบัตรประชาชน หรือ ชื่อ-สกุล เพื่อค้นประวัติ\nB) หรือใช้งานผ่านเมนู 1–9 ด้านล่าง']]),'บอทส่งข้อความต้อนรับ อธิบายการค้นหาด้วยข้อความและรายการ 9 เมนู'],
+ [chat([[0,'1 ค้นหาผู้มีคดีอาญา/หมายจับ\n2 บันทึกรับแจ้งเหตุ\n3 ตั้งจุดตรวจ TPCC\n4 บันทึกประวัติกลุ่มเสี่ยง\n5 ยึดรถต้องสงสัย\n6 เยี่ยมชุมชน\n7 ลงทะเบียน ESS\n8 เยี่ยมกลุ่มเสี่ยง\n9 ผลวิเคราะห์อาชญากรรม']],-1),'Rich Menu 3×3 คือทางเข้าทุกฟังก์ชัน ปุ่มส่วนใหญ่เปิดฟอร์มเว็บ']]},
+{id:'w1',t:'W1 ค้นประวัติในแชต',d:'พิมพ์เลขบัตรหรือชื่อ-สกุล บอทตอบเป็นการ์ดประวัติกลุ่มเสี่ยง (สไลด์ 14)',st:[
+ [chat([[0,'พิมพ์เลขบัตร 13 หลัก หรือ ชื่อ สกุล'],[1,'สมชาย ตัวอย่าง']],-2),'พิมพ์เลขบัตรประชาชนหรือชื่อ-สกุลในช่องแชต แล้วกดส่ง'],
+ [`${bar('AngthongBot','')}<div class="chat" style="align-items:center"><div class="flex"><div class="face">รูปถ่ายหน้าตรง</div><div style="padding:8px"><b style="color:#8b1820">:: ประวัติบุคคลกลุ่มเสี่ยง ::</b><br>นาย สมชาย ตัวอย่าง<br><span style="color:#667">บันทึก 07/10/2568 · สภ.ตัวอย่าง<br>กลุ่ม: แข่งรถในทาง · อายุ 19</span><span class="btn r">ดาวน์โหลด PDF</span><div class="hl"><span class="btn g">ดูตำแหน่งใน Google Map</span></div></div></div></div>`,'ถ้าพบ ระบบแสดงรูป ข้อมูล และปุ่มเปิด PDF หรือแผนที่จุดที่พบ']]},
+{id:'w2',t:'W2 บันทึกรับแจ้งเหตุ',d:'ปิดเหตุแล้วบันทึกทันที บังคับพิกัดและภาพ 1 ภาพ แจ้งเตือนเข้ากลุ่ม "บันทึกปิดเหตุ" (สไลด์ 8–10)',st:[
+ [chat([[0,'เลือกเมนูด้านล่าง']],1),'แตะปุ่ม EMERGENCY บันทึกรับแจ้งเหตุ'],
+ [form('แบบฟอร์มรับแจ้งเหตุ','script.google.com/…/exec',[F.sel('สถานีตำรวจ',1),F.sel('กลุ่มคดี (1–5)',1,1),F.sel('ฐานความผิด',1,1),F.txt('วัน-เวลาเกิดเหตุ',1,0,'03/12/2569 14:35'),F.txt('รายละเอียด / ผลการปฏิบัติ',0)]),'เลือกสถานี กลุ่มคดี 5 กลุ่ม และฐานความผิด แล้วกรอกรายละเอียด'],
+ [pop(form('แบบฟอร์มรับแจ้งเหตุ','script.google.com/…/exec',[F.loc(1)]),'ok','พิกัดปัจจุบัน','ละติจูด 14.35… ลองจิจูด 100.56…'),'กด ใช้พิกัดปัจจุบัน หรือกดค้างบนแผนที่ แล้วกด ตกลง'],
+ [form('แบบฟอร์มรับแจ้งเหตุ','script.google.com/…/exec',[F.file('รูปภาพปิดเหตุ',1,1),F.file('รูปภาพ 2',0),F.btn('💾 บันทึกข้อมูล','r',1)]),'แนบภาพปิดเหตุอย่างน้อย 1 ภาพ แล้วกด บันทึกข้อมูล'],
+ [pop(form('แบบฟอร์มรับแจ้งเหตุ','script.google.com/…/exec',[F.file('รูปภาพปิดเหตุ',1,1)]),'warn','ไม่สามารถบันทึกข้อมูลได้','กรุณาเลือกรูปภาพ / เลือกพิกัดก่อน'),'ถ้าขาดภาพหรือพิกัด ระบบเตือนและไม่บันทึก'],
+ [tg('แจ้งเตือน บันทึกปิดเหตุ','🚨 บันทึกรับแจ้งเหตุ\nสภ.ตัวอย่าง · 03/12 14:35\nกลุ่ม 3 · ลักทรัพย์\nผู้บันทึก: ส.ต.อ. ตัวอย่าง\n📍 maps.google.com/?q=14.35,100.56'),'บันทึกสำเร็จ ข้อความพร้อมภาพและลิงก์แผนที่เข้ากลุ่ม Telegram']]},
+{id:'w3',t:'W3 ตั้งจุดตรวจ TPCC',d:'ระบบภายนอก ล็อกอินด้วยรหัส CRIMES และต้องเปิดจุดตรวจก่อนบันทึกผล (สไลด์ 11)',st:[
+ [web('Thai Police Checkpoint Control','tpcc…',`<div class="banner">TPCC<br><small style="font-weight:400">ระบบควบคุมการตั้งจุดตรวจ</small></div>${F.txt('Username',1,1)}${F.txt('Password',1,1)}${F.btn('LOGIN')}`),'กรอก Username และ Password (รหัสเดียวกับ CRIMES)'],
+ [web('จุดตรวจวันนี้','tpcc…',`<div class="banner">① จุดตรวจวันนี้</div><div class="in" style="color:#1b2233">จุดตรวจ ถ.สายเอเชีย กม. ตัวอย่าง<br><small>สถานะ: ยังไม่เปิด</small></div><div class="hl" style="margin-top:8px"><span class="btn g">เปิดจุดตรวจ</span></div>`),'ต้องกด เปิดจุดตรวจ ก่อน จึงบันทึกผลการปฏิบัติได้'],
+ [web('ปฏิทิน','tpcc…',`<div class="banner">② เลือกวัน</div><table class="tbl"><tr>${'อา จ อ พ พฤ ศ ส'.split(' ').map(d=>`<th>${d}</th>`).join('')}</tr>${[0,1,2,3].map(r=>`<tr>${[1,2,3,4,5,6,7].map(c=>{const n=r*7+c;return `<td style="${n===12?'background:#fdecee;font-weight:700':''}">${n}</td>`}).join('')}</tr>`).join('')}</table><div class="banner" style="margin-top:10px">③ ผลการตรวจ</div>${F.txt('จำนวนรถที่ตรวจ',1)}${F.txt('ผลจับกุม',0)}${F.btn('บันทึกผล')}`),'เลือกวันจากปฏิทิน แล้วบันทึกหรือดูผลการตรวจ']]},
+{id:'w4',t:'W4 บันทึกประวัติกลุ่มเสี่ยง',d:'เน้น 3 หัวข้อ: ประเภทกลุ่มหรือชื่อแก๊ง รูปหน้าตรง และพิกัดที่พบ ระบบสร้าง PDF (สไลด์ 12–13)',st:[
+ [chat([[0,'เลือกเมนูด้านล่าง']],3),'แตะปุ่ม บันทึกประวัติ'],
+ [form('แบบฟอร์มทำประวัติบุคคลกลุ่มเสี่ยง','script.google.com/…/exec',[F.rad('ประเภทกลุ่ม / ชื่อแก๊ง',['นักเรียนทะเลาะวิวาท','แข่งรถในทาง','กลุ่มแก๊ง','อื่น ๆ'],1,1),F.txt('เลขบัตรประชาชน',1),F.txt('ชื่อ-สกุล',1),F.txt('ที่อยู่',0)],'r'),'เลือกประเภทกลุ่ม แล้วกรอกข้อมูลบุคคล'],
+ [form('แบบฟอร์มทำประวัติบุคคลกลุ่มเสี่ยง','script.google.com/…/exec',[F.loc(1),F.file('รูปถ่ายหน้าตรง',1,1),F.btn('💾 บันทึกข้อมูล','r')],'r'),'ปักพิกัดที่พบหรือจับกุม และแนบรูปหน้าตรง 1 ภาพ'],
+ [pop(form('แบบฟอร์มทำประวัติบุคคลกลุ่มเสี่ยง','script.google.com/…/exec',[F.loc()],'r'),'info','รอสักครู่…','ระบบกำลังสร้างไฟล์ PDF'),'ระบบสร้างแบบประวัติเป็น PDF เก็บใน Drive'],
+ [tg('แจ้งเตือนทำประวัติกลุ่มเสี่ยง','📝 บันทึกประวัติบุคคลกลุ่มเสี่ยง\nสภ.ตัวอย่าง · 16/11 22:31\nกลุ่ม: แข่งรถในทาง\n📄 ดาวน์โหลด PDF'),'แจ้งเตือนเข้ากลุ่ม "แจ้งเตือนทำประวัติกลุ่มเสี่ยง"']]},
+{id:'w5',t:'W5 ยึด/คืนรถต้องสงสัย',d:'บันทึกตรวจยึด ค้นหา แล้วเปลี่ยนสถานะเป็นคืนรถ ทุกครั้งแจ้งเตือนกลุ่ม (สไลด์ 15–16)',st:[
+ [form('บันทึกตรวจยึดรถต้องสงสัย','script.google.com/…/exec',[`<div class="hl"><span class="btn o">🔍 ค้นหารายละเอียดรถต้องสงสัย</span></div>`,F.sel('สถานีตำรวจ',1),F.txt('วันที่ / เวลา',1),F.sel('ประเภทรถ',1),F.txt('ยี่ห้อ / รุ่น / สี',1),F.txt('ทะเบียน / จังหวัด',1)]),'กรอกข้อมูลรถที่ตรวจยึด หรือกดค้นหาเพื่อแก้สถานะ'],
+ [form('บันทึกตรวจยึดรถต้องสงสัย','script.google.com/…/exec',[F.txt('สถานที่ตรวจยึด',1),F.file('ภาพรถ',1,1),F.btn('💾 บันทึกข้อมูล','',1)]),'แนบภาพรถแล้วบันทึก แจ้งเตือนเข้ากลุ่ม "ยึด/คืนรถต้องสงสัย"'],
+ [web('ระบบค้นหารถต้องสงสัย','script.google.com/…/exec',`<div class="banner r">ระบบค้นหารถต้องสงสัย</div><div class="fl hl"><label>② พิมพ์ สภ. หรือทะเบียน</label><div class="in" style="color:#1b2233">สภ.ตัวอย่าง</div></div><table class="tbl"><tr><th>สภ.</th><th>วันที่</th><th>ทะเบียน</th></tr><tr class="hl"><td>ตัวอย่าง</td><td>12/31</td><td>1กข 0000</td></tr><tr><td>ตัวอย่าง</td><td>12/30</td><td>2คง 0000</td></tr></table><p style="font-size:10.5px;color:#667">③ แตะแถวเพื่อดูรายละเอียด</p>`),'พิมพ์หรือเลือกข้อมูลรถ แล้วแตะรายการที่ต้องการ'],
+ [web('รายละเอียดรถ','script.google.com/…/exec',`<div class="face" style="border-radius:8px">ภาพรถ</div>${F.txt('ทะเบียน',0,0,'1กข 0000')}${F.rad('④ สถานะ',['เลือกสถานะ','ตรวจยึด','คืนรถ'],2,1)}${F.btn('อัปเดตสถานะ','g')}`),'เปลี่ยนสถานะเป็น คืนรถ ระบบแจ้งเตือนเข้ากลุ่มอีกครั้ง']]},
+{id:'w6',t:'W6 เยี่ยมชุมชน 1 ตำรวจ 1 หมู่บ้าน',d:'เลือก สภ. ตำบล หมู่บ้าน แล้วระบบดึงชื่อตำรวจประจำหมู่บ้านจาก Sheet ที่ Admin ดูแล (สไลด์ 17–19)',st:[
+ [web('Google Sheet · ตำรวจประจำหมู่บ้าน','docs.google.com/spreadsheets/…',`<table class="tbl"><tr><th>สถานี</th><th>ตำบล</th><th>หมู่บ้าน</th><th>ตำรวจ</th></tr>${[1,2,3,4,5,6].map(i=>`<tr><td>สภ.ตัวอย่าง</td><td>ต.${i}</td><td>ม.${i}</td><td>ร.ต.อ. ก${i}</td></tr>`).join('')}</table><p style="font-size:10.5px;color:#667">Admin แก้ไขผ่าน QR Code</p>`),'Admin ดูแลรายชื่อตำรวจประจำหมู่บ้านใน Google Sheet'],
+ [form('บันทึกเยี่ยมชุมชน 1 ตำรวจ 1 หมู่บ้าน','script.google.com/…/exec',[F.sel('สถานีตำรวจ',1,1),F.sel('ตำบล',1),F.sel('หมู่บ้าน',1),F.txt('ตำรวจประจำหมู่บ้าน',0,0,'ร.ต.อ. (ดึงอัตโนมัติ)')],'g'),'เลือกสถานี ตำบล หมู่บ้านตามลำดับ ชื่อตำรวจขึ้นเอง'],
+ [form('บันทึกเยี่ยมชุมชน 1 ตำรวจ 1 หมู่บ้าน','script.google.com/…/exec',[F.loc(1),F.txt('ผลการเยี่ยม / ปัญหาที่พบ',1),F.file('ภาพเยี่ยมชุมชน 1',1,1),F.btn('💾 บันทึกข้อมูล')],'g'),'ปักพิกัด กรอกผล แนบภาพอย่างน้อย 1 ภาพ'],
+ [tg('แจ้งเตือน บันทึกเยี่ยมชุมชน','🏘 บันทึกเยี่ยมชุมชน\nสภ.ตัวอย่าง · ม.3 ต.ตัวอย่าง\nผู้เยี่ยม: ร.ต.อ. ตัวอย่าง\n📍 ลิงก์ Google Maps'),'แจ้งเตือนพร้อมภาพเข้ากลุ่ม "บันทึกเยี่ยมชุมชน"']]},
+{id:'w7',t:'W7 ESS Help Me',d:'ระบบภายนอก ประชาชนแจ้งเหตุผ่าน @esshelpme เจ้าหน้าที่ห้องวิทยุรับทราบและปิดเหตุในกลุ่ม LINE (สไลด์ 20–22)',st:[
+ [chat([[0,'ESS Help Me\nกดเมนูด้านล่างเพื่อแจ้งเหตุ']],-3,'ESS Help Me')+`<div class="rm" style="grid-template-columns:1fr"><div class="hl" style="color:#d7262e;font-size:14px">🚨 กดแจ้งเหตุร้าย!</div></div>`,'ประชาชน: เพิ่มเพื่อน @esshelpme แล้วกด แจ้งเหตุร้าย'],
+ [web('เลือกเหตุที่ต้องการแจ้ง','ESS Help Me',`${F.rad('ประเภทเหตุ (5 ประเภท)',['เหตุที่ 1','เหตุที่ 2','เหตุที่ 3','เหตุที่ 4','เหตุที่ 5'],0,1)}${F.loc()}${F.txt('หมายเลขโทรศัพท์',1)}${F.btn('ส่งแจ้งเหตุ','r')}`),'เลือกเหตุ แชร์พิกัด ใส่เบอร์โทร ชื่อเหตุทั้ง 5 ไม่ระบุในสไลด์'],
+ [chat([[0,'🚨 แจ้งเหตุใหม่ สภ.ตัวอย่าง\nเลขที่ 5367…\n📍 แผนที่'],[0,'<span class="btn g" style="margin:0">รับทราบ</span>'],[0,'<span class="btn" style="margin:0">ปิดเหตุ</span><span class="btn o">ไม่พบเหตุ</span><span class="btn r">ก่อกวน</span>']],-2,'ThaiESS (สภ.ตัวอย่าง)'),'จนท.ห้องวิทยุ: ลงทะเบียนครั้งแรก เข้ากลุ่ม ThaiESS แล้วกด รับทราบ และปิดเหตุ'],
+ [web('ESS Back Office','ess-backoffice…',`<div class="banner">Dashboard จังหวัด</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${['รับแจ้ง','ปิดเหตุ','ไม่พบเหตุ','ก่อกวน'].map(t=>`<div class="in" style="color:#1b2233">${t}<br><b style="font-size:16px">–</b></div>`).join('')}</div><table class="tbl" style="margin-top:8px"><tr><th>สภ.</th><th>รับแจ้ง</th><th>ปิด</th></tr><tr><td>…</td><td>–</td><td>–</td></tr></table>`),'ผบช. ติดตามการแจ้งเหตุทั้งจังหวัดผ่านเว็บ backoffice']]},
+{id:'w8',t:'W8 เยี่ยมบุคคลกลุ่มเสี่ยง',d:'ดึงรายชื่อจากเมนู 4 ตามปีงบประมาณ เฉพาะนักเรียนทะเลาะวิวาท แข่งรถ และแก๊ง (สไลด์ 23–25)',st:[
+ [form('บันทึกเยี่ยมกลุ่มเสี่ยง','script.google.com/…/exec',[`<div class="fl hl"><label>เลือกปีงบประมาณ (ต.ค.–ก.ย.)</label><span class="btn o" style="display:inline-block;margin:2px">ปีงบ 71</span><span class="btn o" style="display:inline-block;margin:2px">ปีงบ 70</span><span class="btn o" style="display:inline-block;margin:2px">ปีงบ 69</span></div>`]),'เลือกช่วงปีงบประมาณที่ต้องการดึงข้อมูล'],
+ [pop(form('บันทึกเยี่ยมกลุ่มเสี่ยง','script.google.com/…/exec',[F.sel('สถานีตำรวจ',1)]),'info','กำลังโหลดข้อมูล','ช่วงวันที่ 01/10/2568 – 30/09/2569'),'ระบบโหลดรายชื่อกลุ่มเสี่ยงที่เคยบันทึกไว้'],
+ [form('บันทึกเยี่ยมกลุ่มเสี่ยง','script.google.com/…/exec',[F.sel('สถานีตำรวจ',1,1),F.sel('ประเภทกลุ่ม',1),F.sel('ชื่อ-สกุล ผู้รับการเยี่ยม',1,1),F.txt('อายุ / ที่อยู่',0,0,'(เติมอัตโนมัติ)'),F.txt('พฤติกรรมปัจจุบัน',1)]),'เลือกบุคคล ข้อมูลพื้นฐานเติมให้อัตโนมัติ'],
+ [form('บันทึกเยี่ยมกลุ่มเสี่ยง','script.google.com/…/exec',[F.loc(1),F.file('ภาพการตรวจเยี่ยม 1',1,1),F.btn('💾 บันทึกข้อมูล')]),'ปักพิกัด แนบภาพ แล้วบันทึก'],
+ [tg('แจ้งเตือน บันทึกเยี่ยมกลุ่มเสี่ยง','👥 บันทึกเยี่ยมบุคคลกลุ่มเสี่ยง\nสภ.ตัวอย่าง · 07/10 20:23\nผู้รับการเยี่ยม: (ชื่อ)\n📍 ลิงก์ Google Maps'),'แจ้งเตือนเข้ากลุ่ม "บันทึกเยี่ยมกลุ่มเสี่ยง"']]},
+{id:'w9',t:'W9 วิเคราะห์อาชญากรรม',d:'ล็อกอินด้วยอีเมล สมัครแล้วรอ Admin อนุมัติ จึงเปิด Looker Studio ได้ Admin บันทึกรถหายรายวันใน Sheet (สไลด์ 26–32)',st:[
+ [web('ลงชื่อเข้าใช้งาน','script.google.com/…/exec',`<div class="banner r" style="text-align:center">ลงชื่อเข้าใช้งาน<br>วิเคราะห์อาชญากรรม</div>${F.txt('Email',1)}${F.txt('Password',1)}${F.btn('ลงชื่อเข้าใช้งาน','g')}<div class="hl" style="margin-top:8px"><span class="btn o">สมัครเข้าใช้งาน</span></div><p style="text-align:center;font-size:11px;color:#3b5bd6">ลืมรหัสผ่าน?</p>`),'ผู้ใช้ใหม่กด สมัครเข้าใช้งาน'],
+ [web('สมัครเข้าใช้งาน','script.google.com/…/exec',`${F.txt('ชื่อ-สกุล',1)}${F.txt('Email',1)}${F.txt('Password',1)}${F.txt('ยืนยัน Password',1)}${F.btn('สมัครเข้าใช้งาน','g',1)}`),'กรอกข้อมูลสมัคร ระบบแจ้ง Admin ทาง Telegram'],
+ [web('Admin · อนุมัติ','docs.google.com/spreadsheets/…',`<table class="tbl"><tr><th>เวลา</th><th>Email</th><th>สถานะ</th></tr>${[1,2,3,4].map(i=>`<tr class="${i===1?'hl':''}"><td>12/03</td><td>user${i}@…</td><td>${i===1?'รออนุมัติ':'อนุมัติ'}</td></tr>`).join('')}</table><p style="font-size:11px">เพิ่ม Gmail ผ่าน QR เพื่อให้สิทธิ์ Looker Studio</p>`),'Admin อนุมัติใน Sheet และเพิ่ม Gmail ให้สิทธิ์ Dashboard'],
+ [pop(web('ลืมรหัสผ่าน','script.google.com/…/exec',`${F.txt('Email ที่สมัครไว้',1,1)}${F.btn('ส่งลิงก์รีเซ็ต')}`),'ok','สำเร็จ!','ส่งลิงก์รีเซ็ตรหัสผ่านไปที่อีเมลแล้ว'),'ลืมรหัสผ่าน: กรอกอีเมล รับลิงก์ ตั้งรหัสใหม่'],
+ [web('Looker Studio','lookerstudio.google.com/…',`<div class="banner">วิเคราะห์อาชญากรรม 5 กลุ่ม</div>${[78,52,64,30,18].map((v,i)=>`<div style="display:flex;gap:6px;align-items:center;margin:4px 0"><span style="width:44px;font-size:10.5px">กลุ่ม ${i+1}</span><span style="height:12px;border-radius:3px;background:${i<3?'#13235b':'#9aa6c3'};width:${v}%"></span></div>`).join('')}<div class="map" style="height:110px;margin-top:8px"></div><p style="font-size:10px;color:#667">กราฟเป็นข้อมูลสมมติ</p>`),'Dashboard แสดงผล 5 กลุ่มคดี แผนที่ และกราฟ สรุปรายวันเข้า Telegram'],
+ [web('Admin · บันทึกรถหาย','docs.google.com/spreadsheets/…',`<div class="hl" style="display:inline-block;margin-bottom:6px"><span class="in" style="color:#1b2233">📍 เลือกพิกัด</span></div><table class="tbl"><tr><th>วันที่</th><th>สภ.</th><th>รถ</th><th>พิกัด</th></tr><tr><td>03/12</td><td>ตัวอย่าง</td><td>จยย.</td><td>14.3,100.5</td></tr><tr class="hl"><td>03/12</td><td></td><td>รถยนต์</td><td></td></tr></table><div class="map" style="margin-top:8px"></div><span class="btn g">✅ ยืนยันพิกัด</span><p style="font-size:10px;color:#8b1820">แถวที่ไม่มีชื่อ สภ. ถูกลบใน 10 นาที</p>`),'Admin กรอกรถหายรายวัน เลือกพิกัดจากเมนู แล้วเลือกว่าจะแจ้งเตือนหรือไม่']]},
+{id:'w10',t:'W10 Ang Thong · AI รายงาน',d:'ส่วนขยาย Agentic AI: ถาม AI ในแชต ได้การ์ดสรุปรายเดือน สร้างแผน แล้วผู้บริหารอนุมัติใน LINE (แนวคิด)',st:[
+ [chat([[0,'สวัสดีครับ เลือกเมนูหรือพิมพ์คำถามถึง AI'],[1,'สรุปสถานการณ์ อ.ตัวอย่าง เดือนนี้'],[0,'กำลังวิเคราะห์จาก 6 แหล่งข้อมูล…']],-3,'AngThong Model')+`<div class="rm" style="background:#173a63">${['บันทึก<br>ข้อมูลบริการ','ประสานงาน<br>ส่งต่อ','ถาม AI<br>สถานการณ์','รายงาน<br>ประจำเดือน','แผน<br>ปฏิบัติการ','ตรวจสอบ<br>อนุมัติ'].map((t,i)=>`<div class="${i===2?'hl':''}">${t}</div>`).join('')}</div>`,'พิมพ์คำถามหรือกด ถาม AI สถานการณ์'],
+ [`${bar('AngThong Model','Agentic AI')}<div class="chat"><div class="flex" style="width:100%"><div style="background:#173a63;color:#fff;padding:8px"><small>Monthly Report · ตัวอย่าง</small><br><b>สรุปสถานการณ์ อ.ตัวอย่าง</b></div><div style="padding:8px"><table class="tbl"><tr><td>ข้อมูลที่รับเข้า</td><td>128 ▲12%</td></tr><tr><td>ผู้รับบริการใหม่</td><td>34 ▼5%</td></tr><tr><td>พื้นที่เฝ้าระวัง</td><td>3 ตำบล</td></tr></table><span class="btn g">เปิดรายงานฉบับเต็ม</span><div class="hl"><span class="btn o">สร้างแผนปฏิบัติการ</span></div><p style="font-size:10px;color:#667">อ้างอิง 6 แหล่งข้อมูล · รอผู้บริหารรับรอง</p></div></div></div>`,'Trend และ Situation Agent ส่งการ์ดสรุปพร้อมที่มา'],
+ [pop(`${bar('AngThong Model','Agentic AI')}<div class="chat"></div>`,'info','Planning Agent กำลังร่างแผน','แผนป้องกันและฟื้นฟู + ประมาณการงบ'),'กด สร้างแผนปฏิบัติการ ระบบร่างแผนและงบ แล้วส่งขออนุมัติ'],
+ [`${bar('AngThong Model','สำหรับผู้บริหาร')}<div class="chat"><div class="flex" style="width:100%"><div style="background:#0a7f45;color:#fff;padding:8px"><small>Management Review</small><br><b>ขออนุมัติแผน</b></div><div style="padding:8px"><table class="tbl"><tr><td>แผนป้องกันและฟื้นฟู</td><td>Q2</td></tr><tr><td>หน่วยงานร่วม</td><td>5</td></tr></table><div class="hl"><span class="btn g">✓ อนุมัติ</span></div><span class="btn r">ส่งกลับแก้ไข</span></div></div></div>`,'ผู้บริหารอนุมัติหรือส่งกลับแก้ไขพร้อมเหตุผล'],
+ [tg('กลุ่มหน่วยงานร่วม','✅ แผนป้องกันและฟื้นฟู Q2 ได้รับอนุมัติ\nผู้อนุมัติ: (ผู้บริหาร)\nบันทึกใน audit log แล้ว',false),'ระบบแจ้งหน่วยงาน บันทึก audit log และส่ง feedback เข้ารอบถัดไป']]}
+];
+
+const tabs=$('#tabs'),reel=$('#reel');
+tabs.innerHTML=FLOWS.map((f,i)=>`<button role="tab" id="tab-${f.id}" aria-selected="${i===0}" data-i="${i}">${esc(f.t)}</button>`).join('');
+const show=i=>{const f=FLOWS[i];
+ tabs.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+ $('#ftitle').textContent=f.t;$('#fdesc').textContent=f.d;
+ reel.innerHTML=f.st.map((s,k)=>`<div class="step"><div class="ph"><div class="scr">${s[0]}</div></div><div class="cap"><i>${k+1}</i><span>${esc(s[1])}</span></div></div>`).join('');
+ reel.scrollTo({left:0});
+ try{if(location.hash!=='#'+f.id)history.replaceState(null,'','#'+f.id)}catch(e){}};
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+const step=d=>reel.scrollBy({left:d*290,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+reel.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){step(1);e.preventDefault()}if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}});
+const fromHash=()=>{const i=FLOWS.findIndex(f=>'#'+f.id===location.hash);return i<0?0:i};
+show(fromHash());window.addEventListener('hashchange',()=>{const i=FLOWS.findIndex(f=>'#'+f.id===location.hash);if(i>=0){show(i);$('#wireframe').scrollIntoView()}});
+
+/* ---------- PRD data ---------- */
+rows('#goals',[['G1','บันทึกผลปฏิบัติจากหน้างานภายในไม่กี่นาที ผ่าน LINE ที่ใช้อยู่แล้ว','S5, S33'],['G2','ผู้บังคับบัญชาได้แจ้งเตือนทันที พร้อมภาพและพิกัด แยกตามงานและราย สภ.','S2–S4'],['G3','วิเคราะห์ตามคดี 5 กลุ่ม และสรุปรายวันอัตโนมัติ','S8, S32'],['G4','ฐานข้อมูลบุคคลกลุ่มเสี่ยงระดับจังหวัดที่ค้นได้จากแชต','S12–S14'],['G5','รวมทางเข้า CRIMES, TPCC, ESS ไว้ในเมนูเดียว','S6, S11, S20']],r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="src">${r[2]}</td></tr>`);
+rows('#kpi',[['Adoption','สภ. ที่บันทึก ≥1 รายการ/สัปดาห์ ÷ 26','≥ 90%'],['Time-to-record','เปิดฟอร์มถึงกดบันทึก','≤ 3 นาที'],['Alert latency','บันทึกถึงข้อความเข้า Telegram','≤ 30 วิ'],['Completeness','รายการที่มีพิกัดและภาพครบ','≥ 98%'],['Village coverage','หมู่บ้านที่ได้รับการเยี่ยมในเดือน','≥ 80%']],r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td style="white-space:nowrap">${r[2]}</td></tr>`);
+rows('#roles',[['R1 ผู้บังคับบัญชา','ผบช. / ผกก.','Telegram กลุ่มหลัก, Looker','รับแจ้งเตือนทุกประเภท ดู Dashboard'],['R2 Admin จังหวัด','ผู้ดูแลระบบ','Google Sheets, Telegram','อนุมัติสิทธิ์ ดูแล master data บันทึกรถหาย'],['R3 Admin สภ.','ผู้ดูแลกลุ่ม สภ.','Telegram กลุ่ม สภ.','จัดการสมาชิกและข้อมูลกลุ่ม'],['R4 จนท. ภาคสนาม','สายตรวจ สืบสวน ตำรวจประจำหมู่บ้าน','LINE OA','บันทึกเมนู 2, 4, 5, 6, 8 และค้นประวัติ'],['R5 ห้องวิทยุ','ผบ.หมู่ / จนท.วิทยุ','กลุ่ม LINE ThaiESS','รับทราบและปิดเหตุ ESS'],['R6 ประชาชน','ผู้แจ้งเหตุ','@esshelpme','แจ้งเหตุ 5 ประเภทพร้อมพิกัด']],r=>`<tr>${r.map((c,i)=>`<td>${i?c:`<b>${c}</b>`}</td>`).join('')}</tr>`);
+
+const FR=[
+['เมนู 0 · แพลตฟอร์มและแชต',[['0.1','เพิ่มเพื่อนผ่าน QR หรือ lin.ee','M','S5'],['0.2','Rich Menu 3×3 = 9 ปุ่ม','M','S5'],['0.3','ข้อความต้อนรับอธิบายการค้นและ 9 เมนู','M','S5'],['0.4','พิมพ์เลขบัตรหรือชื่อ-สกุล ค้นใน Sheet กลุ่มเสี่ยง ตอบเป็น Flex card พร้อมปุ่ม PDF และแผนที่','M','S14'],['0.5','ไม่พบผล ตอบ "ไม่พบข้อมูล" พร้อมแนะนำเมนู','S','INF'],['0.6','ตรวจ checksum เลขบัตร 13 หลักก่อนค้น','S','REC']]],
+['เมนู 1 · CRIMES Online',[['1.1','เปิด CRIMES Online (ภายนอก)','M','S6'],['1.2','แสดงคู่มือขอสิทธิ์ และการต่ออายุผ่าน ThaID','M','S6'],['1.3','ค้นผู้มีหมายจับหรือประวัติคดีด้วยเลขบัตรหรือชื่อ-สกุล','M','S7'],['1.4','AngthongBot ไม่เก็บผลค้นจาก CRIMES','M','INF']]],
+['เมนู 2 · บันทึกรับแจ้งเหตุ',[['2.1','ฟอร์มรับแจ้งเหตุ ภ.จว.อ่างทอง','M','S9'],['2.2','ฟิลด์: สถานี (26), วันเวลา, กลุ่มคดี 5 กลุ่ม → ฐานความผิด, รายละเอียด, ผู้บันทึก','M','S8–S10'],['2.3','พิกัด: ใช้พิกัดปัจจุบัน หรือกดค้างบนแผนที่ แล้วยืนยัน','M','S9'],['2.4','ไม่มีพิกัด → popup "กรุณาเลือกพิกัด" และไม่บันทึก','M','S9'],['2.5','ภาพปิดเหตุบังคับ 1 ภาพ ภาพที่ 2 ไม่บังคับ','M','S10'],['2.6','บันทึกสำเร็จ แจ้งเตือนกลุ่ม "บันทึกปิดเหตุ" พร้อมแผนที่และภาพ','M','S10'],['2.7','ย่อขนาดภาพฝั่ง client ก่อนอัปโหลด','S','REC']]],
+['เมนู 3 · ตั้งจุดตรวจ TPCC',[['3.1','เปิด TPCC ล็อกอินด้วยรหัส CRIMES','M','S11'],['3.2','ต้องเปิดจุดตรวจก่อนบันทึกผล','M','S11'],['3.3','ลำดับ: จุดตรวจวันนี้ → ปฏิทิน → ผลการตรวจ','M','S11']]],
+['เมนู 4 · บันทึกประวัติกลุ่มเสี่ยง',[['4.1','ฟอร์มทำประวัติบุคคลกลุ่มเสี่ยง','M','S12'],['4.2','หัวข้อเน้น: ประเภทกลุ่มหรือชื่อแก๊ง, รูปหน้าตรง 1 ภาพ (บังคับ), พิกัดที่พบหรือจับกุม','M','S12'],['4.3','ข้อมูลบุคคล: เลขบัตร ชื่อ อายุ ที่อยู่ ฯลฯ','M','S12, INF'],['4.4','"รอสักครู่ กำลังสร้าง PDF" → "บันทึกข้อมูลเรียบร้อย"','M','S13'],['4.5','สร้าง PDF ใน Drive และแนบลิงก์ในแจ้งเตือน','M','S13'],['4.6','แจ้งเตือนกลุ่ม "ทำประวัติกลุ่มเสี่ยง"','M','S13'],['4.7','ตรวจซ้ำด้วยเลขบัตร เพิ่มเป็นรายการพบซ้ำ','S','REC']]],
+['เมนู 5 · ยึด/คืนรถต้องสงสัย',[['5.1','ฟอร์มตรวจยึด: สถานี วันเวลา ข้อมูลรถ สถานที่ ภาพ (บังคับ)','M','S15'],['5.2','แจ้งเตือนกลุ่ม "ยึด/คืนรถต้องสงสัย"','M','S15'],['5.3','ค้นหารถด้วย สภ. หรือทะเบียน แสดงตารางผล','M','S16'],['5.4','เปลี่ยนสถานะ ตรวจยึด → คืนรถ และแจ้งเตือน','M','S16'],['5.5','บันทึกผู้รับคืนและเอกสารหลักฐาน','S','REC']]],
+['เมนู 6 · 1 ตำรวจ 1 หมู่บ้าน',[['6.1','Master data ตำรวจประจำหมู่บ้านใน Sheet แก้ผ่าน QR','M','S17'],['6.2','Cascading dropdown สถานี → ตำบล → หมู่บ้าน แสดงชื่อตำรวจอัตโนมัติ','M','S18'],['6.3','พิกัดบังคับ','M','S18'],['6.4','ผลการเยี่ยม ภาพ 1 บังคับ ภาพ 2 ไม่บังคับ','M','S19'],['6.5','แจ้งเตือนกลุ่ม "บันทึกเยี่ยมชุมชน"','M','S19'],['6.6','รายงานหมู่บ้านที่ยังไม่ได้เยี่ยมในเดือน','S','REC']]],
+['เมนู 7 · ESS Help Me (ภายนอก)',[['7.1','ประชาชน: แจ้งเหตุ 5 ประเภท แชร์พิกัดและเบอร์โทร ได้รับแจ้งเมื่อระงับเหตุ','M','S20'],['7.2','จนท.: ลงทะเบียน เข้ากลุ่ม ThaiESS กดรับทราบ แล้วปิดเหตุ / ไม่พบเหตุ / ก่อกวน','M','S21'],['7.3','กดรับทราบโดยยังไม่ลงทะเบียน → ให้ลงทะเบียนก่อน','M','S21'],['7.4','Monitor ระดับจังหวัดผ่าน ESS backoffice','M','S22']]],
+['เมนู 8 · เยี่ยมบุคคลกลุ่มเสี่ยง',[['8.1','เลือกปีงบประมาณ แล้วโหลดข้อมูล','M','S23'],['8.2','ดึงจากเมนู 4 เฉพาะนักเรียนทะเลาะวิวาท แข่งรถ และแก๊ง','M','S23'],['8.3','เลือกสถานี → ประเภท → ชื่อ เติมข้อมูลอัตโนมัติ','M','S24'],['8.4','ผลการเยี่ยม พิกัด และภาพ 1 บังคับ','M','S24, S25'],['8.5','แจ้งเตือนกลุ่ม "บันทึกเยี่ยมกลุ่มเสี่ยง"','M','S25']]],
+['เมนู 9 · วิเคราะห์อาชญากรรม',[['9.1','หน้าล็อกอิน Email/Password พร้อมสมัครและลืมรหัสผ่าน','M','S26'],['9.2','สมัครแล้วรออนุมัติ แจ้ง Admin ทาง Telegram','M','S26'],['9.3','Admin อนุมัติใน Sheet','M','S26'],['9.4','ลืมรหัส: ส่งลิงก์รีเซ็ตทางอีเมล','M','S27, S28'],['9.5','เพิ่ม Gmail ผ่านแบบฟอร์ม QR เพื่อให้สิทธิ์ Looker','M','S29'],['9.6','Admin บันทึกรถหายรายวัน เลือกพิกัดจากเมนู "📍 เลือกพิกัด"','M','S30, S31'],['9.7','แถวไม่มีชื่อ สภ. ลบใน 10 นาที และถามว่าจะแจ้งเตือนหรือไม่','M','S30'],['9.8','สรุปผลวิเคราะห์รายวันเข้า Telegram','M','S32'],['9.9','เคลียร์ข้อมูลอัตโนมัติทุก 1 เดือน (ดูความเสี่ยง R4)','M','S32']]]];
+$('#frs').innerHTML=FR.map((m,i)=>`<details ${i===2?'open':''}><summary>${m[0]} <span class="note">· ${m[1].length} ข้อ</span></summary><table class="stack"><thead><tr><th>ID</th><th>ข้อกำหนด</th><th>Priority</th><th>ที่มา</th></tr></thead><tbody>${m[1].map(r=>`<tr><td style="white-space:nowrap">FR-${r[0]}</td><td>${r[1]}</td><td><span class="pri p${r[2]}">${r[2]}</span></td><td class="src">[${r[3]}]</td></tr>`).join('')}</tbody></table></details>`).join('');
+
+$('#groups').innerHTML=[['คดีอุกฉกรรจ์และสะเทือนขวัญ','ฆ่าโดยเจตนา ปล้น ชิงทรัพย์ วางเพลิง ลักพาเรียกค่าไถ่'],['ชีวิต ร่างกาย และเพศ','ฆ่าโดยไม่เจตนา ประมาท พยายามฆ่า ทำร้ายร่างกาย ข่มขืน'],['คดีเกี่ยวกับทรัพย์','ลักทรัพย์ รถ จยย. รถยนต์ วิ่งราว รีด ฉ้อโกง รับของโจร'],['คดีที่น่าสนใจ','พ.ร.บ.คอมพิวเตอร์ บัตรอิเล็กทรอนิกส์ ยักยอก ทำให้เสียทรัพย์'],['รัฐเป็นผู้เสียหาย','อาวุธ การพนัน สื่อลามก คนเข้าเมือง สุรา ค้ามนุษย์ ฟอกเงิน']].map((g,i)=>`<div><b>${i+1}</b><h3 style="font-size:16px;margin:4px 0">${g[0]}</h3><p>${g[1]}</p><p style="font-weight:600;color:${i<3?'var(--ink)':'var(--mut)'}">${i<3?'มีตัวชี้วัด':'เก็บสถิติ'}</p></div>`).join('');
+
+rows('#notif',[['บันทึกรับแจ้งเหตุ','แจ้งเตือน บันทึกปิดเหตุ + กลุ่ม สภ.','สภ. วันเวลา กลุ่มคดี ผู้บันทึก แผนที่ ภาพ','S10'],['ทำประวัติกลุ่มเสี่ยง','แจ้งเตือนทำประวัติกลุ่มเสี่ยง','ข้อมูลย่อ ลิงก์ PDF ภาพ','S13'],['ยึด/คืนรถ','แจ้งเตือน ยึด/คืนรถต้องสงสัย','ทะเบียน รถ สถานะ ภาพ','S15–S16'],['เยี่ยมชุมชน','แจ้งเตือน บันทึกเยี่ยมชุมชน','หมู่บ้าน ตำรวจ ผล พิกัด ภาพ','S19'],['เยี่ยมกลุ่มเสี่ยง','แจ้งเตือน บันทึกเยี่ยมกลุ่มเสี่ยง','บุคคล ผล พิกัด ภาพ','S25'],['สมัคร/รีเซ็ตรหัส Dashboard','กลุ่ม Admin','ชื่อ อีเมล เวลา','S26, S28'],['รถหายรายวัน','กลุ่มหลัก/สภ. (เลือกได้)','รถ พิกัด','S30'],['สรุปรายวัน','กลุ่มหลัก','ผลวิเคราะห์ 5 กลุ่มคดี','S32']],r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="src">[${r[3]}]</td></tr>`);
+
+rows('#ent',[['Station','station_id, name, telegram_chat_id','1:N กับทุกตาราง'],['CrimeType','group_no, offense, has_kpi','อ้างจาก Incident'],['Incident','ts, station, crime_group, offense, detail, lat, lng, photo1, photo2, recorder','—'],['RiskPerson','national_id, name, group_type, face_photo, found_lat/lng, pdf_url, station','1:N RiskVisit'],['RiskVisit','risk_person_id, fiscal_year, result, lat, lng, photo','—'],['SuspectVehicle','station, date, type, brand, color, plate, province, place, photo, status','—'],['VillagePolice','station, tambon, village, officer','1:N CommunityVisit'],['CommunityVisit','station, village, officer, result, lat, lng, photos','—'],['StolenVehicle','date, station, vehicle, lat, lng, notify_flag','บันทึกโดย Admin'],['DashboardUser','email, name, pwd_hash, status, looker_gmail, reset_token','—']],r=>`<tr><td><b>${r[0]}</b></td><td><code>${r[1]}</code></td><td>${r[2]}</td></tr>`);
+
+rows('#nfrs',[['NFR-1','Usability','ฟอร์มหน้าเดียว ภาษาไทย ปุ่มใหญ่ ใช้มือเดียวได้','มีแล้ว'],['NFR-2','Performance','บันทึกและแจ้งเตือนเสร็จ ≤ 30 วินาที (ค่าตัวอย่าง)','ต้องวัด'],['NFR-3','Availability','อาศัย SLA ของ Google, LINE, Telegram','มีแล้ว'],['NFR-4','Capacity','Drive 15 GB ≈ 8,000 ภาพ ตามที่ผู้พัฒนาประเมิน','ข้อจำกัด'],['NFR-5','Security','ล็อกอินราย จนท. ก่อนบันทึก','ยังไม่มี'],['NFR-6','PDPA','ประวัติคดี เลขบัตร ภาพใบหน้า ต้องมีฐานกฎหมาย จำกัดสิทธิ์ และ log','ต้องเพิ่ม'],['NFR-7','Audit','log ทุกการค้นและการแก้สถานะ','ต้องเพิ่ม'],['NFR-8','Retention','กำหนดอายุข้อมูลตามประเภท แทนการลบรายเดือน','ต้องแก้'],['NFR-9','Data quality','พิกัดและภาพบังคับ ใช้ dropdown master data','มีแล้ว'],['NFR-10','Quota','อยู่ในโควตา Apps Script และใช้ reply แทน push ใน LINE','ต้องติดตาม']],r=>`<tr><td style="white-space:nowrap">${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td class="lv ${/ยังไม่มี|ต้องแก้|ต้องเพิ่ม/.test(r[3])?'h':/ข้อจำกัด|ต้อง/.test(r[3])?'m':'l'}">${r[3]}</td></tr>`);
+
+rows('#risks',[['R1','ไม่มีล็อกอินแยกสิทธิ์ ใครเพิ่มเพื่อนก็เปิดฟอร์มและค้นประวัติได้','สูง','ผูก LINE userId กับทะเบียน จนท. ที่ Admin อนุมัติ ตรวจทุก request'],['R2','ค้นประวัติจากแชตไม่มี audit log','สูง','allow-list, log การค้น, จำกัดความถี่'],['R3','ภาพและข้อมูลอ่อนไหวอยู่ใน Telegram และ Drive บัญชีทั่วไป','สูง','ใช้บัญชีหน่วยงาน ส่งลิงก์ที่ต้องล็อกอินแทนภาพเต็ม'],['R4','เคลียร์ข้อมูลทุก 1 เดือน ทำให้เทียบค่าเฉลี่ย 10 ปีไม่ได้','สูง','archive รายเดือน แทนการลบ'],['R5','Drive 15 GB เต็มแล้วระบบรับภาพไม่ได้','กลาง','บีบอัดภาพ ใช้ Shared Drive หน่วยงาน'],['R6','ระบบภายนอกล็อกอินแยก UX ไม่ต่อเนื่อง','กลาง','คู่มือและสถานะลิงก์ เชื่อม API ถ้าเปิดให้'],['R7','คู่มือระบุช่องทางแจ้งเตือนไม่ตรงกัน (LINE กับ Telegram)','ต่ำ','ยืนยันและแก้คู่มือ'],['R8','ลิงก์เชิญกลุ่มเผยแพร่ในสไลด์','กลาง','ใช้ join request และให้ Admin อนุมัติ']],r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="lv ${r[2]==='สูง'?'h':r[2]==='กลาง'?'m':'l'}">${r[2]}</td><td>${r[3]}</td></tr>`);
+rows('#road',[['P0 Stabilize','0–1 เดือน','ยืนยันคำถาม Q1–Q3 ปิดลิงก์เชิญสาธารณะ ย่อภาพ หยุดลบข้อมูลดิบ'],['P1 Secure','1–3 เดือน','ทะเบียน จนท. ผูก userId allow-list audit log ประกาศ PDPA'],['P2 Scale','3–6 เดือน','ย้าย DB ไป Cloud SQL / BigQuery / Supabase, Shared Drive, Dashboard ค่าเฉลี่ย 10 ปี'],['P3 Integrate','6 เดือนขึ้นไป','เชื่อม ESS และ CRIMES ผ่าน API, decision loop จัดสายตรวจตาม hotspot']],r=>`<tr><td><b>${r[0]}</b></td><td style="white-space:nowrap">${r[1]}</td><td>${r[2]}</td></tr>`);
+rows('#agents',[['Orchestrator','วางลำดับงานตามรอบเดือน/ปี และตามคำถามใน LINE','งานย่อยให้ agent','ข้ามขั้นอนุมัติ'],['A · Trend','แนวโน้มและจุดผิดปกติรายอำเภอ/ตำบล','สถิติ + สัญญาณ','สรุปเกินข้อมูล'],['B · Situation','สรุปสถานการณ์ภาษาไทย อ้างที่มาทุกประโยค','Monthly / Annual Report','ระบุตัวบุคคล'],['C · Needs','ประเมินความต้องการบริการป้องกันและฟื้นฟู','ช่องว่างบริการรายพื้นที่','—'],['D · Planning','ร่างแผนและงบจากผลวิเคราะห์ + นโยบาย ระเบียบ ผลปีก่อน','Action Plan + Budget','อนุมัติเอง']],r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`);
+rows('#fra',[['A.1','รับข้อมูลจาก LINE BOT และ 6 แหล่งข้อมูลผ่าน API หรือนำเข้าไฟล์ตามรอบ','M'],['A.2','ตรวจ schema ค่าว่าง ข้อมูลซ้ำ และลดการระบุตัวตนก่อนส่งให้ AI','M'],['A.3','ทุกข้อสรุปแนบที่มาและระดับความมั่นใจ','M'],['A.4','Monthly Report อัตโนมัติ และ Annual Report 9 จังหวัด','M'],['A.5','ร่าง Action Plan และ Budget Planning','M'],['A.6','ถาม AI ในแชตได้เฉพาะผู้ได้รับสิทธิ์','M'],['A.7','การ์ดขออนุมัติใน LINE: อนุมัติ / ส่งกลับแก้ไขพร้อมเหตุผล','M'],['A.8','ผลพิจารณาเข้า audit log และย้อนเป็น feedback รอบถัดไป','M'],['A.9','Dashboard สถานะงาน agent และรายการรออนุมัติ','S'],['A.10','ประเมินคุณภาพ AI ทุกไตรมาสเทียบผู้เชี่ยวชาญ','S']],r=>`<tr><td style="white-space:nowrap">FR-${r[0]}</td><td>${r[1]}</td><td><span class="pri p${r[2]}">${r[2]}</span></td></tr>`);
+rows('#qs',[['Q1','ช่องทางแจ้งเตือนปัจจุบันคือ Telegram อย่างเดียว หรือยังมีกลุ่ม LINE?','สไลด์ 2–4 กับ 33 ขัดกัน'],['Q2','ฟอร์มเป็น LIFF หรือ Apps Script web app ล้วน เก็บ LINE userId หรือไม่?','กำหนดแนวทางแก้ R1'],['Q3','การเคลียร์ข้อมูลรายเดือนลบข้อมูลดิบ หรือแค่ข้อมูลของ Dashboard?','กระทบ R4'],['Q4','ESS 5 ประเภทเหตุคืออะไร มี API เชื่อมกลับหรือไม่?','ไม่ระบุในสไลด์'],['Q5','ใครเป็น Data Controller และทำ DPIA แล้วหรือยัง?','ข้อมูลอ่อนไหว'],['Q6','จำนวนผู้ใช้และรายการต่อวันจริง','วางแผนโควตา'],['Q7','แหล่งข้อมูลทั้ง 6 คือหน่วยงานใด รูปแบบและรอบการส่ง','Ang Thong Model'],['Q8','Annual Report 9 จังหวัด ครอบคลุมจังหวัดใด ใครเป็นเจ้าของข้อมูล','Ang Thong Model'],['Q9','ใครมีสิทธิ์อนุมัติรายงาน แผน และงบ แต่ละประเภท','Ang Thong Model'],['Q10','ใช้ LLM บน cloud ได้หรือต้องประมวลผลในประเทศ','PDPA']],r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`);
+}
+</script>
+</body>
+</html>
